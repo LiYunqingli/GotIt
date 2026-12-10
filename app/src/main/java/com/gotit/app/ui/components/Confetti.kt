@@ -11,8 +11,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import com.gotit.app.ui.theme.Gold
-import com.gotit.app.ui.theme.Mint
+import com.gotit.app.ui.theme.AccentHi
+import com.gotit.app.ui.theme.Green
+import com.gotit.app.ui.theme.Night
+import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.Violet
 import kotlin.math.cos
 import kotlin.math.sin
@@ -42,7 +44,7 @@ fun ConfettiBurst(
         progress.animateTo(1f, animationSpec = tween(durationMillis = 1700, easing = LinearEasing))
     }
 
-    val palette = listOf(Mint, Gold, Violet, Color(0xFFFF8A65), Color(0xFF4FC3F7))
+    val palette = listOf(Accent, AccentHi, Violet, Green, Night)
     val particles = remember {
         val rnd = Random(2024)
         List(count) {

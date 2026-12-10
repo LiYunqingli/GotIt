@@ -34,8 +34,8 @@ import com.gotit.app.ui.components.PillTag
 import com.gotit.app.ui.components.PrimaryButton
 import com.gotit.app.ui.components.RollingMoney
 import com.gotit.app.ui.theme.Card
-import com.gotit.app.ui.theme.Gold
-import com.gotit.app.ui.theme.Mint
+import com.gotit.app.ui.theme.Night
+import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
@@ -73,7 +73,7 @@ fun FinishDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    PillTag("下班打卡", Mint, dot = true)
+                    PillTag("下班打卡", Accent, dot = true)
                     Text(
                         text = session.endAt?.let { "结束于 ${timeOfDay(it)}" } ?: "已结束",
                         color = TextLo,
@@ -100,7 +100,7 @@ fun FinishDialog(
                         letterSpacing = (-1.5).sp,
                     ),
                     digitHeight = 48.dp,
-                    color = Mint,
+                    color = Accent,
                 )
 
                 Spacer(Modifier.height(18.dp))
@@ -113,7 +113,7 @@ fun FinishDialog(
                     "$currency${money(if (session.netWorkedMs > 0) session.totalEarned / (session.netWorkedMs / HOUR_MS) else 0.0, 2)}",
                 )
                 if (session.nightWorkedMs > 60_000L) {
-                    SummaryRow("夜班时长", clock(session.nightWorkedMs), Gold)
+                    SummaryRow("夜班时长", clock(session.nightWorkedMs), Night)
                     SummaryRow("夜班津贴", "+$currency${money(session.allowanceEarned, 4)}", Violet)
                 }
                 if (session.pausedMs > 60_000L) {

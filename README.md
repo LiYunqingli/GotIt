@@ -3,10 +3,11 @@
 上班打卡 / 实时收入计算 App。点一下开始上班，屏幕上的钱就一位一位往上滚；下班、杀后台、重启手机都不会丢一秒。
 
 <p>
-<img src="docs/screenshots/01-home.png" width="24%" />
-<img src="docs/screenshots/02-calendar.png" width="24%" />
-<img src="docs/screenshots/03-stats.png" width="24%" />
-<img src="docs/screenshots/04-settings.png" width="24%" />
+<img src="docs/screenshots/01-home.png" width="19%" />
+<img src="docs/screenshots/02-running.png" width="19%" />
+<img src="docs/screenshots/03-calendar.png" width="19%" />
+<img src="docs/screenshots/04-stats.png" width="19%" />
+<img src="docs/screenshots/05-settings.png" width="19%" />
 </p>
 
 
@@ -139,6 +140,33 @@ app/src/main/java/com/gotit/app/
 │   └── theme/Theme.kt           调色板
 └── util/Haptics.kt
 ```
+
+## 配色
+
+暖中性黑 + 琥珀金，所有颜色集中在 `ui/theme/Theme.kt`，改那一处就是换肤。
+
+| 角色 | 色值 | 用在哪 |
+|---|---|---|
+| `Accent` 琥珀金 | `#FBC35F` | 主按钮、圆环进度、金额强调、目标进度 |
+| `AccentHi` / `AccentDeep` | `#FFE2AE` / `#D99526` | 金色渐变的两端 |
+| `Night` 雾蓝 | `#7FA6FF` | 夜班时长、夜班津贴、夜班时段设置 |
+| `Violet` 雾紫 | `#A78BFA` | 暂停态 |
+| `Green` | `#5FD9A0` | 目标达成、环比上涨 |
+| `Coral` | `#FF7B72` | 环比下降、超长在岗提醒、危险操作 |
+| 背景 | `#110E0B` → `#0B0908` → `#080706` | 三段垂直渐变 |
+| 卡片 | `#151311` + White 6% hairline | `SectionCard` |
+
+三条规则，改动配色时别破：
+
+1. **只留一个主强调色**。金同时承载「钱」和「进度」，不再加第二个装饰色。
+2. **其余彩色全部是语义色**，一个颜色只表示一种状态。夜班一律 `Night`，别再出现「时薪用蓝、时段用紫」这种同一概念两种色。
+3. **彩色面积要小**。上一版整个「开始上班」按钮是 144dp 的实心绿圆盘，看着像贴纸；
+   现在是光晕 + 渐变 + 1dp 内描边的球，靠明暗关系而不是色块面积立住。
+
+另外两个不用固定色值、靠结构解决的地方：
+
+- **卡片描边**用 `Color.White.copy(alpha = 0.06f)` 而不是某个灰色。深底上任何固定灰都会显脏，白色低透明度才会像「一道光」。
+- **圆环轨道** `Track #1E1A15` 只比背景亮一点。外发光默认关闭：进度很短时 1.9 倍粗的圆头端点会糊成一个凸起的胶囊，像渲染 bug。
 
 ## 几个关键实现
 

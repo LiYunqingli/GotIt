@@ -39,8 +39,10 @@ import com.gotit.app.ui.components.PillTag
 import com.gotit.app.ui.components.RollingMoney
 import com.gotit.app.ui.components.SectionCard
 import com.gotit.app.ui.components.StatBlock
-import com.gotit.app.ui.theme.Gold
-import com.gotit.app.ui.theme.Mint
+import com.gotit.app.ui.theme.Green
+import com.gotit.app.ui.theme.Coral
+import com.gotit.app.ui.theme.Night
+import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
@@ -131,7 +133,7 @@ fun StatsScreen(state: AppUiState, modifier: Modifier = Modifier) {
                         PillTag(
                             text = if (delta == 0) "与上月持平"
                             else "${if (deltaUp) "↑" else "↓"} ${kotlin.math.abs(delta)}% 环比",
-                            color = if (deltaUp) Mint else Gold,
+                            color = if (deltaUp) Green else Coral,
                         )
                     }
                 }
@@ -155,7 +157,7 @@ fun StatsScreen(state: AppUiState, modifier: Modifier = Modifier) {
                         "平均时薪",
                         "${state.settings.currency}${money(avgRate, 2)}",
                         Modifier.weight(1f),
-                        valueColor = Gold,
+                        valueColor = Accent,
                     )
                 }
             }
@@ -195,9 +197,9 @@ fun StatsScreen(state: AppUiState, modifier: Modifier = Modifier) {
                                         value <= 0.0 -> Brush.verticalGradient(
                                             listOf(Color0, Color0)
                                         )
-                                        isToday -> Brush.verticalGradient(listOf(Gold, Gold.copy(alpha = 0.4f)))
+                                        isToday -> Brush.verticalGradient(listOf(Accent, Accent.copy(alpha = 0.35f)))
                                         else -> Brush.verticalGradient(
-                                            listOf(Mint.copy(alpha = 0.9f), Mint.copy(alpha = 0.25f))
+                                            listOf(Accent.copy(alpha = 0.9f), Accent.copy(alpha = 0.25f))
                                         )
                                     }
                                 )
@@ -254,7 +256,7 @@ fun StatsScreen(state: AppUiState, modifier: Modifier = Modifier) {
                         "总收入",
                         "${state.settings.currency}${money(totalEarned, 2)}",
                         Modifier.weight(1f),
-                        valueColor = Mint,
+                        valueColor = Accent,
                     )
                     StatBlock("总在岗", clockShort(totalNet), Modifier.weight(1f))
                 }
@@ -295,4 +297,4 @@ fun StatsScreen(state: AppUiState, modifier: Modifier = Modifier) {
 private fun dayOf(epochMs: Long, zone: ZoneId): LocalDate =
     Instant.ofEpochMilli(epochMs).atZone(zone).toLocalDate()
 
-private val Color0 = androidx.compose.ui.graphics.Color(0xFF1B2331)
+private val Color0 = androidx.compose.ui.graphics.Color(0xFF221E19)

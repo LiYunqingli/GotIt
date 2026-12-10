@@ -62,11 +62,15 @@ import com.gotit.app.ui.components.RollingAmount
 import com.gotit.app.ui.components.RollingMoney
 import com.gotit.app.ui.components.SectionCard
 import com.gotit.app.ui.components.StatBlock
+import com.gotit.app.ui.theme.Green
+import com.gotit.app.ui.theme.Coral
+import com.gotit.app.ui.theme.AccentDeep
+import com.gotit.app.ui.theme.AccentHi
 import com.gotit.app.ui.theme.BgDeep
 import com.gotit.app.ui.theme.Card
 import com.gotit.app.ui.theme.CardSoft
-import com.gotit.app.ui.theme.Gold
-import com.gotit.app.ui.theme.Mint
+import com.gotit.app.ui.theme.Night
+import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
@@ -246,7 +250,7 @@ private fun HeaderRow(working: Boolean, paused: Boolean) {
             )
         }
         when {
-            working -> PillTag("工作中", Mint, dot = true)
+            working -> PillTag("工作中", Accent, dot = true)
             paused -> PillTag("已暂停", Violet, dot = true)
             else -> PillTag("待命", TextMid)
         }
@@ -294,7 +298,7 @@ private fun IdleBlock(
                         digitHeight = 38.dp,
                     )
                 }
-                PillTag(text = "$punchCount 次打卡", color = Gold)
+                PillTag(text = "$punchCount 次打卡", color = TextMid)
             }
 
             Spacer(Modifier.height(18.dp))
@@ -311,7 +315,7 @@ private fun IdleBlock(
                 )
                 Text(
                     text = "${(progress * 100).toInt()}%",
-                    color = if (progress >= 1f) Gold else Mint,
+                    color = if (progress >= 1f) Green else Accent,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -335,25 +339,28 @@ private fun IdleBlock(
 
 @Composable
 private fun StartOrb(onStart: () -> Unit) {
-    Box(Modifier.size(208.dp), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(232.dp), contentAlignment = Alignment.Center) {
+        // 用径向渐变做光晕，而不是两级同心圆盘：
+        // 同心圆在深底上会读成「黑胶唱片」的沟纹，像旧素材
         Box(
             Modifier
-                .size(208.dp)
-                .clip(CircleShape)
-                .background(Mint.copy(alpha = 0.05f))
-        )
-        Box(
-            Modifier
-                .size(176.dp)
-                .clip(CircleShape)
-                .background(Mint.copy(alpha = 0.08f))
+                .fillMaxSize()
+                .background(
+                    Brush.radialGradient(
+                        listOf(
+                            Accent.copy(alpha = 0.26f),
+                            Accent.copy(alpha = 0.07f),
+                            Color.Transparent,
+                        ),
+                    )
+                )
         )
         PrimaryButton(
             text = "开始上班",
             onClick = onStart,
             modifier = Modifier.size(144.dp),
             height = 144.dp,
-            colors = listOf(Mint, Color(0xFF16BE84)),
+            colors = listOf(Accent, AccentDeep),
         )
     }
 }
@@ -379,7 +386,7 @@ private fun WorkingBlock(
     onResume: () -> Unit,
     onFinish: () -> Unit,
 ) {
-    val ringColors = if (paused) listOf(Violet, Gold) else listOf(Mint, Gold)
+    val ringColors = if (paused) listOf(Violet, Violet.copy(alpha = 0.55f)) else listOf(Accent, AccentHi)
 
     Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         RingProgress(
@@ -407,7 +414,7 @@ private fun WorkingBlock(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         text = "+$currency",
-                        color = Gold,
+                        color = Night,
                         fontSize = 11.sp,
                         fontFamily = FontFamily.Monospace,
                     )
@@ -415,11 +422,11 @@ private fun WorkingBlock(
                         value = allowance,
                         decimals = 4,
                         style = BigAmount(11),
-                        color = Gold,
+                        color = Night,
                         digitHeight = 15.dp,
                     )
                     Spacer(Modifier.width(4.dp))
-                    Text("夜班津贴", color = Gold.copy(alpha = 0.75f), fontSize = 10.sp)
+                    Text("夜班津贴", color = Night.copy(alpha = 0.75f), fontSize = 10.sp)
                 }
             }
         }
@@ -452,7 +459,7 @@ private fun WorkingBlock(
                     Spacer(Modifier.height(10.dp))
                     PillTag(
                         text = "已连续 ${netMs / 3_600_000L} 小时，是不是忘了下班？",
-                        color = Gold,
+                        color = Coral,
                         dot = true,
                     )
                 }
@@ -500,7 +507,7 @@ private fun WorkingBlock(
         Column(Modifier.padding(vertical = 16.dp, horizontal = 18.dp)) {
             Row(Modifier.fillMaxWidth()) {
                 StatBlock("上班时间", timeOfDay(startAt), Modifier.weight(1f))
-                StatBlock("夜班时长", clockShort(nightMs), Modifier.weight(1f), valueColor = Gold)
+                StatBlock("夜班时长", clockShort(nightMs), Modifier.weight(1f), valueColor = Night)
                 StatBlock(
                     "折算时薪",
                     // 必须用本班的收入算，用今日累计除以本班时长会算出离谱的数（比如 ¥66）
@@ -523,7 +530,7 @@ private fun WorkingBlock(
                     } else {
                         "已达标 🎉"
                     },
-                    color = if (goal > todayEarned) TextMid else Mint,
+                    color = if (goal > todayEarned) TextMid else Accent,
                     fontSize = 10.sp,
                 )
             }
@@ -551,7 +558,7 @@ private fun GoalBar(progress: Float) {
                 .fillMaxWidth(progress.coerceIn(0f, 1f))
                 .height(8.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(Brush.horizontalGradient(listOf(Mint, Gold)))
+                .background(Brush.horizontalGradient(listOf(Accent, AccentHi)))
         )
     }
 }
@@ -569,7 +576,7 @@ private fun WeekCard(bars: List<DayBar>, currency: String) {
                 Text("近 7 天", color = TextHi, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                 Text(
                     text = "$currency${money(bars.sumOf { it.earned }, 2)}",
-                    color = Mint,
+                    color = Accent,
                     fontSize = 12.sp,
                     fontWeight = FontWeight.SemiBold,
                     fontFamily = FontFamily.Monospace,
@@ -589,7 +596,7 @@ private fun WeekCard(bars: List<DayBar>, currency: String) {
                     ) {
                         Text(
                             text = if (bar.earned > 0) moneyShort(bar.earned) else "",
-                            color = if (bar.isToday) Mint else TextLo,
+                            color = if (bar.isToday) Accent else TextLo,
                             fontSize = 9.sp,
                             fontFamily = FontFamily.Monospace,
                             maxLines = 1,
@@ -598,20 +605,26 @@ private fun WeekCard(bars: List<DayBar>, currency: String) {
                         Box(
                             Modifier
                                 .fillMaxWidth()
-                                .height((8 + 46 * ratio).dp)
+                                .height((if (bar.earned > 0) 8f + 46f * ratio else 3f).dp)
                                 .clip(RoundedCornerShape(6.dp))
                                 .background(
-                                    if (bar.isToday) {
-                                        Brush.verticalGradient(listOf(Mint, Mint.copy(alpha = 0.35f)))
-                                    } else {
-                                        Brush.verticalGradient(listOf(Stroke, Stroke.copy(alpha = 0.4f)))
+                                    when {
+                                        bar.isToday -> Brush.verticalGradient(
+                                            listOf(Accent, Accent.copy(alpha = 0.35f))
+                                        )
+                                        bar.earned > 0 -> Brush.verticalGradient(
+                                            listOf(Accent.copy(alpha = 0.75f), Accent.copy(alpha = 0.22f))
+                                        )
+                                        else -> Brush.verticalGradient(
+                                            listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.07f))
+                                        )
                                     }
                                 )
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
                             text = if (bar.isToday) "今天" else weekdayLabel(bar.date).takeLast(1),
-                            color = if (bar.isToday) Mint else TextLo,
+                            color = if (bar.isToday) Accent else TextLo,
                             fontSize = 9.sp,
                             textAlign = TextAlign.Center,
                         )

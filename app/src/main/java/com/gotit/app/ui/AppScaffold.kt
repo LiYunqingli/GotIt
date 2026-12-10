@@ -23,7 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.DateRange
-import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -46,13 +46,12 @@ import com.gotit.app.ui.components.AppBackground
 import com.gotit.app.ui.home.HomeScreen
 import com.gotit.app.ui.settings.SettingsScreen
 import com.gotit.app.ui.stats.StatsScreen
-import com.gotit.app.ui.theme.Mint
-import com.gotit.app.ui.theme.Stroke
+import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
 
 enum class Tab(val label: String, val icon: ImageVector) {
-    HOME("上班", Icons.Filled.PlayArrow),
+    HOME("首页", Icons.Filled.Home),
     CALENDAR("日历", Icons.Filled.DateRange),
     STATS("统计", Icons.Filled.BarChart),
     SETTINGS("设置", Icons.Filled.Settings),
@@ -104,7 +103,7 @@ fun GotItApp(vm: MainViewModel) {
 @Composable
 private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
     Column {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Stroke.copy(alpha = 0.6f)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.06f)))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -141,7 +140,7 @@ private fun BarItem(
         Icon(
             imageVector = tab.icon,
             contentDescription = tab.label,
-            tint = if (selected) Mint else TextLo,
+            tint = if (selected) Accent else TextLo,
             modifier = Modifier.size(22.dp),
         )
         Spacer(Modifier.height(4.dp))
@@ -151,12 +150,14 @@ private fun BarItem(
             fontSize = 10.sp,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
         )
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(5.dp))
+        // 选中指示：短横条。比小圆点更能表达「当前所在位置」，也更像现在的导航栏
         Box(
             Modifier
-                .size(4.dp)
-                .clip(CircleShape)
-                .background(if (selected) Mint else Color.Transparent)
+                .width(if (selected) 16.dp else 0.dp)
+                .height(3.dp)
+                .clip(RoundedCornerShape(50))
+                .background(if (selected) Accent else Color.Transparent)
         )
     }
 }

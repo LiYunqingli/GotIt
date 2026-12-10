@@ -50,8 +50,8 @@ import com.gotit.app.ui.components.EmptyHint
 import com.gotit.app.ui.components.PillTag
 import com.gotit.app.ui.components.RollingMoney
 import com.gotit.app.ui.components.SectionCard
-import com.gotit.app.ui.theme.Gold
-import com.gotit.app.ui.theme.Mint
+import com.gotit.app.ui.theme.Night
+import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
@@ -244,7 +244,7 @@ fun CalendarScreen(state: AppUiState, modifier: Modifier = Modifier) {
                         Text("当天合计", color = TextLo, fontSize = 11.sp)
                         Text(
                             "${state.settings.currency}${money(earned, 4)} · ${clockShort(net)}",
-                            color = Mint,
+                            color = Accent,
                             fontSize = 12.sp,
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
@@ -282,8 +282,8 @@ private fun SessionRow(session: WorkSession, currency: String) {
                     Spacer(Modifier.width(6.dp))
                     PillTag(
                         text = "夜班 ${clockShort(session.nightWorkedMs)}",
-                        color = Gold,
-                        background = Gold.copy(alpha = 0.12f),
+                        color = Night,
+                        background = Night.copy(alpha = 0.12f),
                     )
                 }
             }
@@ -306,7 +306,7 @@ private fun SessionRow(session: WorkSession, currency: String) {
             if (session.allowanceEarned > 0.0) {
                 Text(
                     text = "含津贴 ${money(session.allowanceEarned, 2)}",
-                    color = Gold,
+                    color = Night,
                     fontSize = 9.sp,
                 )
             }
@@ -341,12 +341,12 @@ private fun DayCell(
     val bg = if (earned > 0.0) {
         Brush.linearGradient(
             listOf(
-                Mint.copy(alpha = 0.06f + 0.34f * intensity),
-                Mint.copy(alpha = 0.03f + 0.16f * intensity),
+                Accent.copy(alpha = 0.05f + 0.20f * intensity),
+                Accent.copy(alpha = 0.02f + 0.09f * intensity),
             )
         )
     } else {
-        Brush.linearGradient(listOf(Color.White.copy(alpha = 0.03f), Color.White.copy(alpha = 0.02f)))
+        Brush.linearGradient(listOf(Color.Transparent, Color.Transparent))
     }
 
     Box(
@@ -355,8 +355,13 @@ private fun DayCell(
             .clip(RoundedCornerShape(10.dp))
             .background(bg)
             .then(
-                if (isSelected) Modifier.border(1.2.dp, Mint, RoundedCornerShape(10.dp))
-                else Modifier
+                when {
+                    // 选中：实心描边；今天但未选中：淡描边 + 顶点。
+                    // 上一版今天格子靠高 alpha 金底 + 右上角小点区分，金底把 8sp 的收入小字吃掉了
+                    isSelected -> Modifier.border(1.2.dp, Accent, RoundedCornerShape(10.dp))
+                    isToday -> Modifier.border(1.dp, Accent.copy(alpha = 0.45f), RoundedCornerShape(10.dp))
+                    else -> Modifier
+                }
             )
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -365,10 +370,10 @@ private fun DayCell(
             Text(
                 text = date.dayOfMonth.toString(),
                 color = when {
-                    isSelected -> Mint
+                    isSelected -> Accent
                     isToday -> TextHi
                     earned > 0.0 -> TextMid
-                    else -> TextLo
+                    else -> TextMid.copy(alpha = 0.62f)
                 },
                 fontSize = 11.sp,
                 fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal,
@@ -376,7 +381,7 @@ private fun DayCell(
             if (earned > 0.0) {
                 Text(
                     text = moneyShort(earned),
-                    color = Mint.copy(alpha = 0.85f),
+                    color = Accent.copy(alpha = 0.72f),
                     fontSize = 8.sp,
                     fontFamily = FontFamily.Monospace,
                 )
@@ -385,7 +390,7 @@ private fun DayCell(
                     Modifier
                         .size(4.dp)
                         .clip(CircleShape)
-                        .background(Mint)
+                        .background(Accent)
                 )
             }
         }
@@ -396,7 +401,7 @@ private fun DayCell(
                     .padding(4.dp)
                     .size(4.dp)
                     .clip(CircleShape)
-                    .background(Gold)
+                    .background(Accent)
             )
         }
     }

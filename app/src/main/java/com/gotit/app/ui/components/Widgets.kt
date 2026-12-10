@@ -48,8 +48,10 @@ import com.gotit.app.ui.theme.BgDeep
 import com.gotit.app.ui.theme.BgMid
 import com.gotit.app.ui.theme.BgTop
 import com.gotit.app.ui.theme.Card
-import com.gotit.app.ui.theme.Gold
-import com.gotit.app.ui.theme.Mint
+import com.gotit.app.ui.theme.CardSoft
+import com.gotit.app.ui.theme.Accent
+import com.gotit.app.ui.theme.AccentDeep
+import com.gotit.app.ui.theme.AccentHi
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
@@ -66,23 +68,16 @@ fun AppBackground(content: @Composable BoxScope.() -> Unit) {
                     1f to BgDeep,
                 )
             )
+            // 只留一处暖光晕，位置比上一版更靠上、更淡，
+            // 目的是让顶部有「灯光从上方打下来」的层次，而不是铺一层彩色雾
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Mint.copy(alpha = 0.10f), Color.Transparent),
-                    center = Offset(size.width * 0.88f, size.height * 0.06f),
-                    radius = size.width * 0.9f,
+                    listOf(Accent.copy(alpha = 0.05f), Color.Transparent),
+                    center = Offset(size.width * 0.82f, size.height * 0.01f),
+                    radius = size.width * 1.15f,
                 ),
-                radius = size.width * 0.9f,
-                center = Offset(size.width * 0.88f, size.height * 0.06f),
-            )
-            drawCircle(
-                brush = Brush.radialGradient(
-                    listOf(Gold.copy(alpha = 0.07f), Color.Transparent),
-                    center = Offset(size.width * 0.05f, size.height * 0.62f),
-                    radius = size.width * 0.8f,
-                ),
-                radius = size.width * 0.8f,
-                center = Offset(size.width * 0.05f, size.height * 0.62f),
+                radius = size.width * 1.15f,
+                center = Offset(size.width * 0.82f, size.height * 0.01f),
             )
         }
         content()
@@ -165,11 +160,14 @@ fun SectionCard(
     modifier: Modifier = Modifier,
     content: @Composable BoxScope.() -> Unit,
 ) {
+    // 两层质感：卡片内是可感知但极轻的上下渐变（上亮下暗 = 受光），
+    // 描边改用 White 6% 的 hairline，不再用固定灰色的实线 —— 实线在深底上会显脏
+    val shape = RoundedCornerShape(22.dp)
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(Card)
-            .border(1.dp, Stroke, RoundedCornerShape(24.dp))
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(CardSoft, Card)))
+            .border(1.dp, Color.White.copy(alpha = 0.06f), shape)
     ) {
         content()
     }
@@ -222,19 +220,22 @@ fun PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = 54.dp,
-    colors: List<Color> = listOf(Mint, Color(0xFF1FC98B)),
-    textColor: Color = Color(0xFF04231A),
+    colors: List<Color> = listOf(AccentHi, Accent, AccentDeep),
+    textColor: Color = Color(0xFF2A1C06),
     icon: ImageVector? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(if (pressed) 0.97f else 1f, label = "btnScale")
+    val shape = RoundedCornerShape(height / 2)
     Box(
         modifier = modifier
             .height(height)
             .graphicsLayer { scaleX = scale; scaleY = scale }
-            .clip(RoundedCornerShape(height / 2))
-            .background(Brush.horizontalGradient(colors))
+            .clip(shape)
+            .background(Brush.verticalGradient(colors))
+            // 顶部加一道内高光，实心色块有了厚度，不像一张贴纸
+            .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -260,7 +261,7 @@ fun GhostButton(
     modifier: Modifier = Modifier,
     height: Dp = 54.dp,
     color: Color = TextMid,
-    borderColor: Color = Stroke,
+    borderColor: Color = Color.White.copy(alpha = 0.10f),
     icon: ImageVector? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -271,7 +272,7 @@ fun GhostButton(
             .height(height)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(RoundedCornerShape(height / 2))
-            .background(Color.White.copy(alpha = 0.04f))
+            .background(Color.White.copy(alpha = 0.035f))
             .border(1.dp, borderColor, RoundedCornerShape(height / 2))
             .clickable(
                 interactionSource = interaction,
@@ -291,7 +292,7 @@ fun GhostButton(
 }
 
 @Composable
-fun Divider(color: Color = Stroke, modifier: Modifier = Modifier) {
+fun Divider(color: Color = Color.White.copy(alpha = 0.07f), modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(color))
 }
 

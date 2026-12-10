@@ -11,20 +11,43 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
 // ---------- 调色板 ----------
-val BgDeep = Color(0xFF06080D)
-val BgMid = Color(0xFF0B111B)
-val BgTop = Color(0xFF101827)
-val Card = Color(0xFF141B27)
-val CardSoft = Color(0xFF1B2331)
-val Stroke = Color(0xFF232D3D)
-val Mint = Color(0xFF2BE39B)
-val MintDeep = Color(0xFF0FA772)
-val Gold = Color(0xFFFFC24B)
-val Violet = Color(0xFF8A6CFF)
-val Coral = Color(0xFFFF6B6B)
-val TextHi = Color(0xFFF1F5FA)
-val TextMid = Color(0xFFA6B2C4)
-val TextLo = Color(0xFF6C7A8D)
+//
+// 暖中性黑 + 琥珀金。
+//
+// 上一版是「深蓝黑 + 荧光薄荷绿 + 黄 + 紫」，四个高饱和色互抢，像外挂皮肤。
+// 这一版的原则：
+//   1. 底色彻底去掉蓝调。蓝底配荧光色是廉价感的主要来源，改中性暖黑后所有彩色都更贵。
+//   2. 只留一个主强调色（金），因为它同时承载「钱」和「进度」两层语义。
+//   3. 其余彩色全部降级为语义色，各自只表示一种状态，不做装饰：
+//        Night  夜班（冷色，与金形成对比，一眼能区分「正常收入 / 津贴」）
+//        Violet 暂停
+//        Green  运行中
+//   4. 文字用微暖白，而不是纯白或冷白 —— 冷白在暖底上会显脏。
+
+val BgTop = Color(0xFF110E0B)
+val BgMid = Color(0xFF0B0908)
+val BgDeep = Color(0xFF080706)
+
+val Card = Color(0xFF151311)
+val CardSoft = Color(0xFF1E1B17)
+val Track = Color(0xFF1E1A15)
+val Stroke = Color(0xFF2F2A23)
+
+/** 主强调：琥珀金。钱、进度、主按钮。 */
+val Accent = Color(0xFFFBC35F)
+val AccentDeep = Color(0xFFD99526)
+/** 金色高光，用于渐变结尾 */
+val AccentHi = Color(0xFFFFE2AE)
+
+/** 夜班 / 津贴：雾蓝。冷色，跟金拉开距离。 */
+val Night = Color(0xFF7FA6FF)
+val Violet = Color(0xFFA78BFA)
+val Green = Color(0xFF5FD9A0)
+val Coral = Color(0xFFFF7B72)
+
+val TextHi = Color(0xFFF5F3EF)
+val TextMid = Color(0xFFA8A29A)
+val TextLo = Color(0xFF726B62)
 
 val NumFont = FontFamily.Monospace
 
@@ -36,10 +59,10 @@ val BigNumber = TextStyle(
 )
 
 private val scheme = darkColorScheme(
-    primary = Mint,
-    onPrimary = Color(0xFF032015),
-    secondary = Gold,
-    onSecondary = Color(0xFF221700),
+    primary = Accent,
+    onPrimary = Color(0xFF2A1C06),
+    secondary = Night,
+    onSecondary = Color(0xFF081329),
     tertiary = Violet,
     background = BgDeep,
     onBackground = TextHi,
@@ -53,7 +76,7 @@ private val scheme = darkColorScheme(
 
 @Composable
 fun GotItTheme(content: @Composable () -> Unit) {
-    // 这个 App 只用深色：运动健康类界面深色底更适合长时间盯着看
+    // 只做深色：这类界面常长时间盯着看，深色底更省眼
     MaterialTheme(
         colorScheme = scheme,
         typography = Typography(),

@@ -21,6 +21,9 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.gotit.app.ui.theme.Accent
+import com.gotit.app.ui.theme.AccentHi
+import com.gotit.app.ui.theme.Track
 
 /**
  * 圆环进度：带渐变、带外发光、圆角端点。
@@ -30,10 +33,12 @@ import androidx.compose.ui.unit.dp
 fun RingProgress(
     progress: Float,
     modifier: Modifier = Modifier,
-    strokeWidth: Dp = 16.dp,
-    trackColor: Color = Color(0xFF1B2331),
-    colors: List<Color> = listOf(Color(0xFF2BE39B), Color(0xFFFFC24B)),
-    glow: Boolean = true,
+    strokeWidth: Dp = 14.dp,
+    trackColor: Color = Track,
+    colors: List<Color> = listOf(Accent, AccentHi),
+    // 默认不开外发光：短进度时 1.9 倍粗的 round 端点会糊成一个凸起的胶囊，
+    // 看着像渲染 bug。需要氛围感时由调用方显式打开，且强度已经调低。
+    glow: Boolean = false,
     content: @Composable BoxScope.() -> Unit = {},
 ) {
     val p by animateFloatAsState(
@@ -81,8 +86,8 @@ fun RingProgress(
                         useCenter = false,
                         topLeft = topLeft,
                         size = arcSize,
-                        alpha = 0.10f,
-                        style = Stroke(width = sw * 1.9f, cap = StrokeCap.Round),
+                        alpha = 0.08f,
+                        style = Stroke(width = sw * 1.45f, cap = StrokeCap.Round),
                     )
                 }
                 drawArc(
@@ -121,7 +126,7 @@ fun MiniRing(
             val inset = sw / 2f
             val arcSize = Size(this.size.width - sw, this.size.height - sw)
             drawArc(
-                color = Color(0xFF1B2331),
+                color = Track,
                 startAngle = 0f,
                 sweepAngle = 360f,
                 useCenter = false,

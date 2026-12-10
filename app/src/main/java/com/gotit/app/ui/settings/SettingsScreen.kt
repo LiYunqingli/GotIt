@@ -52,8 +52,8 @@ import com.gotit.app.ui.components.PillTag
 import com.gotit.app.ui.components.SectionCard
 import com.gotit.app.ui.theme.CardSoft
 import com.gotit.app.ui.theme.Coral
-import com.gotit.app.ui.theme.Gold
-import com.gotit.app.ui.theme.Mint
+import com.gotit.app.ui.theme.Night
+import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
@@ -101,7 +101,7 @@ fun SettingsScreen(
                     value = s.nightHourlyRate,
                     currency = s.currency,
                     step = 1.0,
-                    accent = Violet,
+                    accent = Night,
                     onCommit = { v -> onEdit { it.copy(nightHourlyRate = v) } },
                 )
                 Spacer(Modifier.height(12.dp))
@@ -109,7 +109,7 @@ fun SettingsScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Violet.copy(alpha = 0.08f))
+                        .background(Night.copy(alpha = 0.09f))
                         .padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -121,7 +121,7 @@ fun SettingsScreen(
                     )
                     Text(
                         text = "${s.currency}${money(s.nightAllowance, 2)}",
-                        color = Violet,
+                        color = Night,
                         fontSize = 14.sp,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.SemiBold,
@@ -135,7 +135,7 @@ fun SettingsScreen(
                     currency = s.currency,
                     step = 50.0,
                     decimals = 0,
-                    accent = Gold,
+                    accent = Accent,
                     onCommit = { v -> onEdit { it.copy(dailyGoal = v) } },
                 )
             }
@@ -150,14 +150,14 @@ fun SettingsScreen(
                 TimeStepper(
                     label = "开始时间",
                     minute = s.nightStartMinute,
-                    accent = Violet,
+                    accent = Night,
                     onMinute = { m -> onEdit { it.copy(nightStartMinute = m) } },
                 )
                 Spacer(Modifier.height(12.dp))
                 TimeStepper(
                     label = "结束时间",
                     minute = s.nightEndMinute,
-                    accent = Mint,
+                    accent = Night,
                     onMinute = { m -> onEdit { it.copy(nightEndMinute = m) } },
                 )
                 Spacer(Modifier.height(10.dp))
@@ -230,7 +230,7 @@ fun SettingsScreen(
                         Spacer(Modifier.height(3.dp))
                         Text(
                             "${s.currency}${money(finished.sumOf { it.totalEarned }, 2)}",
-                            color = Mint,
+                            color = Accent,
                             fontSize = 15.sp,
                             fontWeight = FontWeight.SemiBold,
                         )
@@ -267,7 +267,7 @@ fun SettingsScreen(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("赚了么 GotIt", color = TextHi, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.width(8.dp))
-                    PillTag("v1.0.0", Mint)
+                    PillTag("v1.0.0", Accent)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
@@ -332,7 +332,7 @@ private fun NumberRow(
     step: Double,
     onCommit: (Double) -> Unit,
     decimals: Int = 2,
-    accent: Color = Mint,
+    accent: Color = Accent,
 ) {
     Column {
         Text(label, color = TextHi, fontSize = 13.sp, fontWeight = FontWeight.Medium)
@@ -404,7 +404,7 @@ private fun NumberText(
             fontWeight = FontWeight.SemiBold,
         ),
         singleLine = true,
-        cursorBrush = SolidColor(Color(0xFF2BE39B)),
+        cursorBrush = SolidColor(Accent),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
     )
 }
@@ -504,8 +504,8 @@ private fun SwitchRow(
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color(0xFF04231A),
-                checkedTrackColor = Mint,
+                checkedThumbColor = Color(0xFF2A1C06),
+                checkedTrackColor = Accent,
                 uncheckedThumbColor = TextLo,
                 uncheckedTrackColor = Stroke,
                 uncheckedBorderColor = Stroke,
