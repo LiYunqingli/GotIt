@@ -1,9 +1,11 @@
 package com.gotit.app.ui.theme
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -47,7 +49,7 @@ val Coral = Color(0xFFFF7B72)
 
 val TextHi = Color(0xFFF5F3EF)
 val TextMid = Color(0xFFA8A29A)
-val TextLo = Color(0xFF726B62)
+val TextLo = Color(0xFF8A837A)
 
 val NumFont = FontFamily.Monospace
 
@@ -80,6 +82,12 @@ fun GotItTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = scheme,
         typography = Typography(),
-        content = content,
-    )
+    ) {
+        // 关键：Material3 的 LocalContentColor 默认是「黑色」，只有包在 Surface 里才会被
+        // colorScheme.onSurface 覆盖。本 App 的根是自定义的 AppBackground(Box)，
+        // 一旦某个 Text / 图标没显式写 color，就会继承到这个黑色，在深底上直接隐形
+        // （滚动金额一度就是这样：金额画成黑的，看起来像没渲染出来）。
+        // 在主题层统一注入一次，所有子组件都有正确的默认前景色。
+        CompositionLocalProvider(LocalContentColor provides TextHi, content = content)
+    }
 }

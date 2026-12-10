@@ -198,6 +198,23 @@ app/src/main/java/com/gotit/app/
 正确做法是先 `filter { it.isFinished }` 再拼快照。首页圆环标签是「今日收入」，
 所以传的是今天全部班次（含已完成）的合计，而「折算时薪」必须用本班收入单独算，否则会算出 ¥66 这种离谱数字。
 
+**5. 深色主题下「黑字黑底」的坑**
+
+`Material3` 的 `LocalContentColor` 默认值是**黑色**，只有被 `Surface` 包住时才会换成 `colorScheme.onSurface`。
+本 App 的根是自定义的 `AppBackground`（一个 `Box`），没有 `Surface`，于是任何没显式写 `color` 的
+`Text` / `Icon` 都会继承到黑色 —— 在深底上等于隐形。
+
+滚动金额最典型：`RollingAmount(color = Color.Unspecified)` 时走 `LocalContentColor`，
+结果圆环里那串钱是黑色，看着像根本没渲染出来。
+
+修法是在主题层注入一次，而不是逐个组件补颜色：
+
+```kotlin
+MaterialTheme(colorScheme = scheme) {
+    CompositionLocalProvider(LocalContentColor provides TextHi, content = content)
+}
+```
+
 ## 可以继续加的东西
 
 - 桌面小组件（实时金额），需要 `AppWidget` + 手动刷新

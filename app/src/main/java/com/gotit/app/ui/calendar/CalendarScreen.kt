@@ -373,7 +373,7 @@ private fun DayCell(
                     isSelected -> Accent
                     isToday -> TextHi
                     earned > 0.0 -> TextMid
-                    else -> TextMid.copy(alpha = 0.62f)
+                    else -> TextMid.copy(alpha = 0.78f)
                 },
                 fontSize = 11.sp,
                 fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal,
