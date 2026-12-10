@@ -37,6 +37,11 @@ data class AppSettings(
     val currency: String = "¥",
     /** 上班中保持屏幕常亮 */
     val keepScreenOn: Boolean = true,
+    /**
+     * 界面配色。
+     * [THEME_DARK] 暖黑（默认，原生皮肤） · [THEME_LIGHT] 暖白 · [THEME_SYSTEM] 跟随系统
+     */
+    val themeMode: String = THEME_DARK,
 ) {
     val nightAllowance: Double
         get() = (nightHourlyRate - baseHourlyRate).coerceAtLeast(0.0)
@@ -46,6 +51,20 @@ data class AppSettings(
 
     val nightCoversMidnight: Boolean
         get() = nightEndMinute <= nightStartMinute
+
+    companion object {
+        const val THEME_DARK = "dark"
+        const val THEME_LIGHT = "light"
+        const val THEME_SYSTEM = "system"
+
+        val THEME_MODES = listOf(THEME_DARK, THEME_LIGHT, THEME_SYSTEM)
+
+        fun themeLabel(mode: String): String = when (mode) {
+            THEME_LIGHT -> "浅色"
+            THEME_SYSTEM -> "跟随系统"
+            else -> "深色"
+        }
+    }
 }
 
 private fun minuteText(m: Int): String {
@@ -64,6 +83,7 @@ class SettingsRepository(context: Context) {
         val VIBRATE = booleanPreferencesKey("vibrate")
         val CURRENCY = stringPreferencesKey("currency")
         val KEEP_AWAKE = booleanPreferencesKey("keep_awake")
+        val THEME = stringPreferencesKey("theme_mode")
     }
 
     private val store = context.applicationContext.settingStore
@@ -81,13 +101,22 @@ class SettingsRepository(context: Context) {
         vibrate = this[K.VIBRATE] ?: true,
         currency = this[K.CURRENCY] ?: "¥",
         keepScreenOn = this[K.KEEP_AWAKE] ?: true,
+        themeMode = (this[K.THEME] ?: AppSettings.THEME_DARK)
+            .takeIf { it in AppSettings.THEME_MODES } ?: AppSettings.THEME_DARK,
     )
 
     suspend fun current(): AppSettings = values.first()
 
+    /**
+     * 读-改-写必须全部发生在同一个 [androidx.datastore.core.DataStore.edit] 里。
+     *
+     * 之前是「先 current() 取快照，再 edit 写入」：连续两次修改（比如快速连点两个开关）
+     * 会各自基于同一份旧快照，后一次把前一次的改动整体覆盖掉。
+     * edit 的 block 本身被 DataStore 串行化，在里面读最新值才是原子的。
+     */
     suspend fun mutate(block: (AppSettings) -> AppSettings) {
-        val next = block(current())
         store.edit { p ->
+            val next = block(p.toSettings())
             p[K.BASE] = next.baseHourlyRate.coerceIn(0.0, 100_000.0)
             p[K.NIGHT] = next.nightHourlyRate.coerceIn(0.0, 100_000.0)
             p[K.NIGHT_START] = ((next.nightStartMinute % 1440) + 1440) % 1440
@@ -96,6 +125,8 @@ class SettingsRepository(context: Context) {
             p[K.VIBRATE] = next.vibrate
             p[K.CURRENCY] = next.currency.ifBlank { "¥" }
             p[K.KEEP_AWAKE] = next.keepScreenOn
+            p[K.THEME] = next.themeMode.takeIf { it in AppSettings.THEME_MODES }
+                ?: AppSettings.THEME_DARK
         }
     }
 }

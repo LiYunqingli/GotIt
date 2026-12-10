@@ -52,6 +52,7 @@ import com.gotit.app.ui.components.RollingMoney
 import com.gotit.app.ui.components.SectionCard
 import com.gotit.app.ui.theme.Night
 import com.gotit.app.ui.theme.Accent
+import com.gotit.app.ui.theme.Fill
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
@@ -266,7 +267,7 @@ private fun SessionRow(session: WorkSession, currency: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .background(Color.White.copy(alpha = 0.03f))
+            .background(Fill)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -320,7 +321,7 @@ private fun MonthArrow(icon: androidx.compose.ui.graphics.vector.ImageVector, on
         modifier = Modifier
             .size(32.dp)
             .clip(CircleShape)
-            .background(Color.White.copy(alpha = 0.05f))
+            .background(Fill)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

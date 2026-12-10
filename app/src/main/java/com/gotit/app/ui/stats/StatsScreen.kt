@@ -47,6 +47,7 @@ import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
 import com.gotit.app.ui.theme.TextMid
+import com.gotit.app.ui.theme.Track
 import com.gotit.app.ui.theme.Violet
 import java.time.Instant
 import java.time.LocalDate
@@ -195,7 +196,7 @@ fun StatsScreen(state: AppUiState, modifier: Modifier = Modifier) {
                                 .background(
                                     when {
                                         value <= 0.0 -> Brush.verticalGradient(
-                                            listOf(Color0, Color0)
+                                            listOf(Track, Track)
                                         )
                                         isToday -> Brush.verticalGradient(listOf(Accent, Accent.copy(alpha = 0.35f)))
                                         else -> Brush.verticalGradient(
@@ -296,5 +297,3 @@ fun StatsScreen(state: AppUiState, modifier: Modifier = Modifier) {
 
 private fun dayOf(epochMs: Long, zone: ZoneId): LocalDate =
     Instant.ofEpochMilli(epochMs).atZone(zone).toLocalDate()
-
-private val Color0 = androidx.compose.ui.graphics.Color(0xFF221E19)

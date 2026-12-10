@@ -10,6 +10,16 @@
 <img src="docs/screenshots/05-settings.png" width="19%" />
 </p>
 
+浅色皮肤（设置里可切换，也可跟随系统）：
+
+<p>
+<img src="docs/screenshots/07-light-home.png" width="19%" />
+<img src="docs/screenshots/08-light-running.png" width="19%" />
+<img src="docs/screenshots/09-light-calendar.png" width="19%" />
+<img src="docs/screenshots/10-light-stats.png" width="19%" />
+<img src="docs/screenshots/11-light-settings.png" width="19%" />
+</p>
+
 
 ## 功能
 
@@ -34,6 +44,7 @@
 - 夜班津贴本月 & 累计，全部累计（总收入 / 总在岗 / 出勤天数 / 日均）
 
 **设置**
+- 界面配色：深色 / 浅色 / 跟随系统，切换即时生效、重启后记住
 - 正常时薪、夜班时薪（自动算出「每小时多赚多少」）
 - 夜班 / 加班时段，30 分钟步进 + 4 组快捷预设，自动识别是否跨零点
 - 每日目标金额、震动反馈、上班时屏幕常亮
@@ -47,7 +58,7 @@
 | 项 | 选择 |
 |---|---|
 | 语言 | Kotlin |
-| UI | Jetpack Compose + Material 3（纯深色） |
+| UI | Jetpack Compose + Material 3（深色 / 浅色双皮肤） |
 | 数据库 | Room（SQLite） |
 | 配置存储 | DataStore Preferences |
 | 动画 | Compose Animation / 自绘 Canvas（圆环、撒花、里程表） |
@@ -143,30 +154,40 @@ app/src/main/java/com/gotit/app/
 
 ## 配色
 
-暖中性黑 + 琥珀金，所有颜色集中在 `ui/theme/Theme.kt`，改那一处就是换肤。
+两套皮肤共用同一组语义槽位，全部集中在 `ui/theme/Theme.kt` 的 `DarkPalette` / `LightPalette`。
 
-| 角色 | 色值 | 用在哪 |
-|---|---|---|
-| `Accent` 琥珀金 | `#FBC35F` | 主按钮、圆环进度、金额强调、目标进度 |
-| `AccentHi` / `AccentDeep` | `#FFE2AE` / `#D99526` | 金色渐变的两端 |
-| `Night` 雾蓝 | `#7FA6FF` | 夜班时长、夜班津贴、夜班时段设置 |
-| `Violet` 雾紫 | `#A78BFA` | 暂停态 |
-| `Green` | `#5FD9A0` | 目标达成、环比上涨 |
-| `Coral` | `#FF7B72` | 环比下降、超长在岗提醒、危险操作 |
-| 背景 | `#110E0B` → `#0B0908` → `#080706` | 三段垂直渐变 |
-| 卡片 | `#151311` + White 6% hairline | `SectionCard` |
+| 槽位 | 深色 | 浅色 | 用在哪 |
+|---|---|---|---|
+| `Accent` | `#FBC35F` | `#B87717` | 主按钮、圆环进度、金额强调、目标进度 |
+| `AccentHi` / `AccentDeep` | `#FFE2AE` / `#D99526` | `#E4AC4E` / `#8A5205` | 金色渐变两端 |
+| `CtaGradient` | 亮→金→深金 | 亮金→金→深金（整体更亮） | 主按钮三段渐变 |
+| `Night` | `#7FA6FF` | `#3F63C8` | 夜班时长、津贴、夜班时段 |
+| `Violet` | `#A78BFA` | `#6B49C4` | 暂停态 |
+| `Green` / `Coral` | `#5FD9A0` / `#FF7B72` | `#1C8B5C` / `#C93A32` | 达标上涨 / 下降告警 |
+| 背景 | `#110E0B`→`#0B0908`→`#080706` | `#FCF9F4`→`#F6F1E8`→`#EFE9DE` | 三段垂直渐变 |
+| `Hairline` / `Fill` | 白 6% / 白 3.5% | 黑 8% / 黑 5% | 卡片描边、分割线 / 层叠填充 |
 
 三条规则，改动配色时别破：
 
 1. **只留一个主强调色**。金同时承载「钱」和「进度」，不再加第二个装饰色。
 2. **其余彩色全部是语义色**，一个颜色只表示一种状态。夜班一律 `Night`，别再出现「时薪用蓝、时段用紫」这种同一概念两种色。
-3. **彩色面积要小**。上一版整个「开始上班」按钮是 144dp 的实心绿圆盘，看着像贴纸；
-   现在是光晕 + 渐变 + 1dp 内描边的球，靠明暗关系而不是色块面积立住。
+3. **换肤不是反相**。浅色版逐个重新取值：底色带一点暖黄（不是纯白），金必须压深（`#FBC35F` 直接放到白底上，¥ 数字和小字全糊），蓝紫绿红同步降明度。
+
+浅色下的三个必然踩点（都已处理，改配色时注意别退回去）：
+
+- **`Accent` 一色两用会打架**。深色皮肤里它是「钱」，也是按钮底色；浅色下当文字要压深、当按钮要提亮，所以主按钮单独走 `CtaGradient`，不能拿 `Accent` 现拼 —— 否则按钮会变成一坨土棕色块，上面那层深棕文字几乎看不见。
+- **白描边在白底上等于没有**。卡片描边统一走 `Hairline` 槽位（深色=白 6%，浅色=黑 8%），别写死 `Color.White.copy(...)`。
+- **进度轨道别用卡片色**。`CardSoft` 在浅色下几乎等于卡片白，进度 0 时整条 bar 会消失，轨道一律 `Track`。
 
 另外两个不用固定色值、靠结构解决的地方：
 
-- **卡片描边**用 `Color.White.copy(alpha = 0.06f)` 而不是某个灰色。深底上任何固定灰都会显脏，白色低透明度才会像「一道光」。
-- **圆环轨道** `Track #1E1A15` 只比背景亮一点。外发光默认关闭：进度很短时 1.9 倍粗的圆头端点会糊成一个凸起的胶囊，像渲染 bug。
+- **卡片质感**靠「上下渐变 + 1dp 描边」，两种皮肤下都是「有边但不显脏」，深底上任何固定灰都会糊。
+- **圆环轨道**只比背景偏一档。外发光默认关闭：进度很短时 1.9 倍粗的圆头端点会糊成一个凸起的胶囊，像渲染 bug。
+
+皮肤切换的机制：`Theme.kt` 里所有颜色名都是读 `activePalette`（一个 snapshot state）的 getter，
+`GotItTheme(dark)` 在内容之前把它写掉。于是切换皮肤时，凡是读过颜色的 Composable 自动重组，
+300 多处调用点一行都不用改。状态栏图标也在这个位置按皮肤切成深/浅（`isAppearanceLightStatusBars`），
+不会出现白底配白图标。
 
 ## 几个关键实现
 
@@ -210,8 +231,30 @@ app/src/main/java/com/gotit/app/
 修法是在主题层注入一次，而不是逐个组件补颜色：
 
 ```kotlin
-MaterialTheme(colorScheme = scheme) {
-    CompositionLocalProvider(LocalContentColor provides TextHi, content = content)
+MaterialTheme(colorScheme = schemeFor(p)) {
+    CompositionLocalProvider(LocalContentColor provides p.textHi, content = content)
+}
+```
+
+**6. 设置写入必须是原子的读-改-写**
+
+原来的 `mutate()` 是「先 `current()` 取一份快照，再 `edit` 写回」：
+
+```kotlin
+val next = block(current())   // 读在 edit 之外
+store.edit { ...写 next... }
+```
+
+连续两次修改（快速连点开关、刚切完皮肤又去调时薪）会各自基于同一份旧快照，
+后写的那次把前一次的改动整体覆盖掉 —— 表现就是「点了没反应」「切完主题自己变回去」。
+
+改成把读和写都塞进同一个 `edit` 块。`edit` 的 block 由 DataStore 串行执行，
+里面读到的永远是最新值：
+
+```kotlin
+store.edit { p ->
+    val next = block(p.toSettings())
+    ...
 }
 ```
 

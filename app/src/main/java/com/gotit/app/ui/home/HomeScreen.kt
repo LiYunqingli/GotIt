@@ -69,12 +69,15 @@ import com.gotit.app.ui.theme.AccentHi
 import com.gotit.app.ui.theme.BgDeep
 import com.gotit.app.ui.theme.Card
 import com.gotit.app.ui.theme.CardSoft
+import com.gotit.app.ui.theme.CtaGradient
+import com.gotit.app.ui.theme.Fill
 import com.gotit.app.ui.theme.Night
 import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
 import com.gotit.app.ui.theme.TextMid
+import com.gotit.app.ui.theme.Track
 import com.gotit.app.ui.theme.Violet
 import com.gotit.app.util.haptic
 import kotlinx.coroutines.delay
@@ -360,7 +363,7 @@ private fun StartOrb(onStart: () -> Unit) {
             onClick = onStart,
             modifier = Modifier.size(144.dp),
             height = 144.dp,
-            colors = listOf(Accent, AccentDeep),
+            colors = CtaGradient,
         )
     }
 }
@@ -551,7 +554,9 @@ private fun GoalBar(progress: Float) {
             .fillMaxWidth()
             .height(8.dp)
             .clip(RoundedCornerShape(4.dp))
-            .background(CardSoft)
+            // 轨道必须用 Track 而不是 CardSoft：浅色皮肤下 CardSoft 几乎等于卡片白，
+            // 进度为 0 时整条 bar 会彻底消失
+            .background(Track)
     ) {
         Box(
             Modifier
@@ -616,7 +621,7 @@ private fun WeekCard(bars: List<DayBar>, currency: String) {
                                             listOf(Accent.copy(alpha = 0.75f), Accent.copy(alpha = 0.22f))
                                         )
                                         else -> Brush.verticalGradient(
-                                            listOf(Color.White.copy(alpha = 0.07f), Color.White.copy(alpha = 0.07f))
+                                            listOf(Fill, Fill)
                                         )
                                     }
                                 )

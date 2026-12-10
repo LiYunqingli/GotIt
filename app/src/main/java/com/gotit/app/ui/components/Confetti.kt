@@ -45,7 +45,8 @@ fun ConfettiBurst(
     }
 
     val palette = listOf(Accent, AccentHi, Violet, Green, Night)
-    val particles = remember {
+    // 用颜色当 key：换皮肤后粒子要跟着换色，否则浅色底下会飞出一把深色碎片
+    val particles = remember(Accent, AccentHi, Violet, Green, Night) {
         val rnd = Random(2024)
         List(count) {
             Particle(

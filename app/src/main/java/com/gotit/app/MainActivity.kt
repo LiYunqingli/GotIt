@@ -8,7 +8,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gotit.app.ui.GotItApp
 import com.gotit.app.ui.MainViewModel
 import com.gotit.app.ui.MainViewModelFactory
-import com.gotit.app.ui.theme.GotItTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -19,10 +18,9 @@ class MainActivity : ComponentActivity() {
         val container = (application as GotItApplication).container
 
         setContent {
-            GotItTheme {
-                val vm: MainViewModel = viewModel(factory = MainViewModelFactory(container))
-                GotItApp(vm)
-            }
+            // 皮肤由 GotItApp 内部根据设置决定，这里不再包一层固定主题
+            val vm: MainViewModel = viewModel(factory = MainViewModelFactory(container))
+            GotItApp(vm)
         }
     }
 }

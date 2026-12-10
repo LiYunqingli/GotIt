@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -52,7 +53,12 @@ import com.gotit.app.ui.components.PillTag
 import com.gotit.app.ui.components.SectionCard
 import com.gotit.app.ui.theme.CardSoft
 import com.gotit.app.ui.theme.Coral
+import com.gotit.app.ui.theme.DarkPalette
+import com.gotit.app.ui.theme.Fill
+import com.gotit.app.ui.theme.Hairline
+import com.gotit.app.ui.theme.LightPalette
 import com.gotit.app.ui.theme.Night
+import com.gotit.app.ui.theme.OnAccent
 import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
@@ -178,6 +184,27 @@ fun SettingsScreen(
                 ) { start, end ->
                     onEdit { it.copy(nightStartMinute = start, nightEndMinute = end) }
                 }
+            }
+        }
+
+        ColSpacer(18.dp)
+
+        // ---------- 外观 ----------
+        SettingTitle("外观")
+        SectionCard(Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(18.dp)) {
+                Text("界面配色", color = TextHi, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = "深色适合长时间盯屏，浅色在白天和户外更抗反光",
+                    color = TextLo,
+                    fontSize = 9.sp,
+                )
+                Spacer(Modifier.height(12.dp))
+                ThemePicker(
+                    current = s.themeMode,
+                    onPick = { mode -> onEdit { it.copy(themeMode = mode) } },
+                )
             }
         }
 
@@ -470,7 +497,7 @@ private fun FlowPresets(
                             .weight(1f)
                             .height(34.dp)
                             .clip(RoundedCornerShape(9.dp))
-                            .background(Color.White.copy(alpha = 0.05f))
+                            .background(Fill)
                             .clickable { onPick(range.first, range.second) },
                         contentAlignment = Alignment.Center,
                     ) {
@@ -480,6 +507,71 @@ private fun FlowPresets(
                 if (rowItems.size < 2) Spacer(Modifier.weight(1f))
             }
             Spacer(Modifier.height(8.dp))
+        }
+    }
+}
+
+@Composable
+private fun ThemePicker(current: String, onPick: (String) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        AppSettings.THEME_MODES.forEach { mode ->
+            val selected = mode == current
+            val shape = RoundedCornerShape(12.dp)
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .clip(shape)
+                    .background(if (selected) Accent.copy(alpha = 0.12f) else Fill)
+                    .border(
+                        1.dp,
+                        if (selected) Accent.copy(alpha = 0.45f) else Hairline,
+                        shape,
+                    )
+                    .clickable { onPick(mode) }
+                    .padding(vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ThemeSwatch(mode)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = AppSettings.themeLabel(mode),
+                    color = if (selected) Accent else TextMid,
+                    fontSize = 11.sp,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * 小样：把该配色的「底色 + 强调色」直接画出来，比文字更直观。
+ * 「跟随系统」显示成左右对半，一眼就知道是两种都可能。
+ */
+@Composable
+private fun ThemeSwatch(mode: String) {
+    val shape = RoundedCornerShape(6.dp)
+    val samples = when (mode) {
+        AppSettings.THEME_LIGHT -> listOf(LightPalette)
+        AppSettings.THEME_SYSTEM -> listOf(DarkPalette, LightPalette)
+        else -> listOf(DarkPalette)
+    }
+    Row(
+        Modifier
+            .size(width = 32.dp, height = 22.dp)
+            .clip(shape)
+            .border(1.dp, Hairline, shape)
+    ) {
+        samples.forEach { p ->
+            Box(
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .background(p.bgTop),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(4.dp).clip(CircleShape).background(p.accent))
+            }
         }
     }
 }
@@ -504,7 +596,7 @@ private fun SwitchRow(
             checked = checked,
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
-                checkedThumbColor = Color(0xFF2A1C06),
+                checkedThumbColor = OnAccent,
                 checkedTrackColor = Accent,
                 uncheckedThumbColor = TextLo,
                 uncheckedTrackColor = Stroke,

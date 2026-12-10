@@ -52,10 +52,17 @@ import com.gotit.app.ui.theme.CardSoft
 import com.gotit.app.ui.theme.Accent
 import com.gotit.app.ui.theme.AccentDeep
 import com.gotit.app.ui.theme.AccentHi
+import com.gotit.app.ui.theme.CtaGradient
+import com.gotit.app.ui.theme.Fill
+import com.gotit.app.ui.theme.Hairline
+import com.gotit.app.ui.theme.HairlineStrong
+import com.gotit.app.ui.theme.OnAccent
+import com.gotit.app.ui.theme.Sheen
 import com.gotit.app.ui.theme.Stroke
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
 import com.gotit.app.ui.theme.TextMid
+import com.gotit.app.ui.theme.palette
 
 @Composable
 fun AppBackground(content: @Composable BoxScope.() -> Unit) {
@@ -72,7 +79,7 @@ fun AppBackground(content: @Composable BoxScope.() -> Unit) {
             // 目的是让顶部有「灯光从上方打下来」的层次，而不是铺一层彩色雾
             drawCircle(
                 brush = Brush.radialGradient(
-                    listOf(Accent.copy(alpha = 0.05f), Color.Transparent),
+                    listOf(Accent.copy(alpha = palette.glowAlpha), Color.Transparent),
                     center = Offset(size.width * 0.82f, size.height * 0.01f),
                     radius = size.width * 1.15f,
                 ),
@@ -161,13 +168,13 @@ fun SectionCard(
     content: @Composable BoxScope.() -> Unit,
 ) {
     // 两层质感：卡片内是可感知但极轻的上下渐变（上亮下暗 = 受光），
-    // 描边改用 White 6% 的 hairline，不再用固定灰色的实线 —— 实线在深底上会显脏
+    // 描边用 hairline 而不是固定灰实线 —— 两种皮肤下都要「有边但不显脏」
     val shape = RoundedCornerShape(22.dp)
     Box(
         modifier = modifier
             .clip(shape)
             .background(Brush.verticalGradient(listOf(CardSoft, Card)))
-            .border(1.dp, Color.White.copy(alpha = 0.06f), shape)
+            .border(1.dp, Hairline, shape)
     ) {
         content()
     }
@@ -220,8 +227,8 @@ fun PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     height: Dp = 54.dp,
-    colors: List<Color> = listOf(AccentHi, Accent, AccentDeep),
-    textColor: Color = Color(0xFF2A1C06),
+    colors: List<Color> = CtaGradient,
+    textColor: Color = OnAccent,
     icon: ImageVector? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -235,7 +242,7 @@ fun PrimaryButton(
             .clip(shape)
             .background(Brush.verticalGradient(colors))
             // 顶部加一道内高光，实心色块有了厚度，不像一张贴纸
-            .border(1.dp, Color.White.copy(alpha = 0.22f), shape)
+            .border(1.dp, Sheen, shape)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
@@ -261,7 +268,7 @@ fun GhostButton(
     modifier: Modifier = Modifier,
     height: Dp = 54.dp,
     color: Color = TextMid,
-    borderColor: Color = Color.White.copy(alpha = 0.10f),
+    borderColor: Color = HairlineStrong,
     icon: ImageVector? = null,
 ) {
     val interaction = remember { MutableInteractionSource() }
@@ -272,7 +279,7 @@ fun GhostButton(
             .height(height)
             .graphicsLayer { scaleX = scale; scaleY = scale }
             .clip(RoundedCornerShape(height / 2))
-            .background(Color.White.copy(alpha = 0.035f))
+            .background(Fill)
             .border(1.dp, borderColor, RoundedCornerShape(height / 2))
             .clickable(
                 interactionSource = interaction,
@@ -292,7 +299,7 @@ fun GhostButton(
 }
 
 @Composable
-fun Divider(color: Color = Color.White.copy(alpha = 0.07f), modifier: Modifier = Modifier) {
+fun Divider(color: Color = Hairline, modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(color))
 }
 

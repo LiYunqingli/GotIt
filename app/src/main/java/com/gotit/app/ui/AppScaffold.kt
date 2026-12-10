@@ -5,6 +5,7 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,12 +42,15 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.gotit.app.data.AppSettings
 import com.gotit.app.ui.calendar.CalendarScreen
 import com.gotit.app.ui.components.AppBackground
 import com.gotit.app.ui.home.HomeScreen
 import com.gotit.app.ui.settings.SettingsScreen
 import com.gotit.app.ui.stats.StatsScreen
 import com.gotit.app.ui.theme.Accent
+import com.gotit.app.ui.theme.GotItTheme
+import com.gotit.app.ui.theme.Hairline
 import com.gotit.app.ui.theme.TextHi
 import com.gotit.app.ui.theme.TextLo
 
@@ -60,6 +64,21 @@ enum class Tab(val label: String, val icon: ImageVector) {
 @Composable
 fun GotItApp(vm: MainViewModel) {
     val state by vm.state.collectAsStateWithLifecycle()
+
+    // 配色：默认深色；选了「跟随系统」才去读系统深色开关
+    val dark = when (state.settings.themeMode) {
+        AppSettings.THEME_LIGHT -> false
+        AppSettings.THEME_SYSTEM -> isSystemInDarkTheme()
+        else -> true
+    }
+
+    GotItTheme(dark = dark) {
+        AppContent(vm, state)
+    }
+}
+
+@Composable
+private fun AppContent(vm: MainViewModel, state: AppUiState) {
     val finished by vm.justFinished.collectAsStateWithLifecycle()
     var tab by remember { mutableStateOf(Tab.HOME) }
 
@@ -103,7 +122,7 @@ fun GotItApp(vm: MainViewModel) {
 @Composable
 private fun BottomBar(current: Tab, onSelect: (Tab) -> Unit) {
     Column {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.06f)))
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Hairline))
         Row(
             modifier = Modifier
                 .fillMaxWidth()
