@@ -1,0 +1,12 @@
+* text=auto
+
+# Shell 脚本必须 LF，否则 Git Bash / Linux 下会报 bad interpreter
+gradlew text eol=lf
+*.sh text eol=lf
+gradle/wrapper/gradle-wrapper.properties text eol=lf
+
+# Windows 批处理必须 CRLF
+*.bat text eol=crlf
+
+*.png binary
+*.jar binary
